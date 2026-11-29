@@ -1,5 +1,7 @@
 # A Graph-Coloring Proof of Davies' Conjecture on Binary DFAO Reversal
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24641237.svg)](https://doi.org/10.5281/zenodo.24641237)
+
 **Xinyi Zhou**  
 School of Intelligent Software and Engineering, Nanjing University
 
