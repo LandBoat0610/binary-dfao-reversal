@@ -1,0 +1,208 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\scx}{\operatorname{sc}}
+\newcommand{\Orb}{\mathcal O}
+\title{A Graph-Coloring Proof of Davies' Conjecture on Binary DFAO Reversal\thanks{Research draft for independent mathematical review.}}
+\author{Xinyi Zhou\\[2pt]\small School of Intelligent Software and Engineering\\\small Nanjing University}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Davies (2017) asked whether the general upper bound $k^n$ for the reversal state complexity of an $n$-state deterministic finite automaton with output (DFAO) can be attained over a binary input alphabet when there are $k\geq3$ outputs. We give a negative answer for every $n\geq k\geq3$. More precisely, if $g(k)$ denotes the maximum order of a permutation on $k$ elements, we prove that the reversal state complexity is at most $k^n-k!+g(k)$. The argument uses a graph defined by the orbit of a pair collapsed by a singular generator. Proper colorings of this graph can be reached only by powers of the permutation generator. Relabeling a surjective proper coloring gives $k!$ distinct maps, of which at most $g(k)$ belong to one cyclic orbit. This yields a uniform deficit from the general upper bound. The proof is elementary and does not depend on computational enumeration. A small exhaustive experiment independently reproduces three previously reported orbit maxima.
+\end{abstract}
+\noindent\textbf{Keywords:} deterministic finite automata with output; reversal; state complexity; transformation monoids; graph coloring; cyclic groups.
+\section{Introduction}
+State complexity measures the number of states required by a smallest deterministic machine computing a given function. Reversing the order of the input symbols may greatly increase this number. For ordinary finite automata, the familiar exponential upper bound $2^n$ for reversal is attainable with two input letters \cite{jiraskova}. Deterministic finite automata with output (DFAOs) generalize this model by allowing a state to carry any of several output labels rather than a Boolean acceptance label. Such machines also occur in the theory of automatic sequences \cite{allouche}.
+
+For a DFAO with $n$ states and $k$ output labels, the usual reversal construction has at most $k^n$ states. Davies \cite{davies} proved attainability with three input letters. In Section 5, open problem 1, of the 2017 preprint, Davies asked whether the same bound can be attained with two input letters and at least three output labels, conjecturing a negative answer. The diagonal case $k=n$ and several small instances were already addressed there. Chapter 6 of the author's 2019 dissertation restates the nonattainability conjecture \cite{thesis}.
+
+One might try to settle the question by determining the largest two-generated transformation monoid on $n$ points. However, the number of transformations is not the same as the number of distinct output maps they induce when several states have the same output. Instead, we work directly with the induced maps. Our key observation is that the first singular transformation applied to a state pair creates a collision which all subsequent transformations preserve. With one permutation generator, the possible collision pairs lie in a simple graph admitting a proper three-coloring. The remaining reachable colorings are constrained by a cyclic group, whereas relabeling $k$ distinct colors gives a much larger family.
+
+The main result resolves the nonattainability question as stated in \cite[Section 5, problem 1]{davies}. It does not determine the exact maximum for binary DFAO reversal, which is a separate question. The distinction between mathematical correctness and historical priority is discussed at the end.
+\section{Definitions and the reversal orbit}
+Let $Q$ be a nonempty finite set of cardinality $n$ and $\Delta$ a finite set of cardinality $k$. A complete DFAO is a tuple
+\[
+\mathcal A=(Q,\Sigma,\delta,q_0,\Delta,\tau),
+\]
+where $q_0\in Q$, $\delta:Q\times\Sigma\to Q$ is the transition function and $\tau:Q\to\Delta$ the output map. We extend $\delta$ to words by $\delta(q,\varepsilon)=q$ and $\delta(q,ws)=\delta(\delta(q,w),s)$ for a word $w$ and letter $s$. The function computed by $\mathcal A$ is $f(w)=\tau(\delta(q_0,w))$. Its reversal is $f^R(w)=f(w^R)$, where $w^R$ reverses the order of letters.
+
+For a word $w$, put $t_w(q)=\delta(q,w)$. We use ordinary function composition, with the rightmost map applied first. Thus $t_{uv}=t_v\circ t_u$. The transition monoid is
+\[
+M=\{t_w:w\in\Sigma^*\},
+\]
+including the identity $t_\varepsilon$. When $\Sigma=\{a,b\}$, write $A=t_a$ and $B=t_b$, so that $M=\langle A,B\rangle$. A transformation is called singular if it is not a permutation. Since $Q$ is finite, a singular transformation is noninjective.
+
+For a map $\tau:Q\to\Delta$, define its orbit under precomposition by
+\[
+\Orb_M(\tau)=\{\tau\circ m:m\in M\}\subseteq \Delta^Q.
+\]
+Here $\Delta^Q$ denotes all $k^n$ maps from $Q$ to $\Delta$, including nonsurjective maps.
+\begin{proposition}[Reversal orbit, Davies \cite{davies}]\label{prop:orbit}
+If $\mathcal A$ computes $f$, then $\scx(f^R)\leq |\Orb_M(\tau)|$. If every state of $\mathcal A$ is accessible from $q_0$, equality holds.
+\end{proposition}
+\begin{proof}
+Use $\Delta^Q$ as the state set of a new DFAO, with initial state $\tau$, transition $h\mapsto h\circ t_s$ on letter $s$, and output $h(q_0)$ at state $h$. After reading $w=s_1\cdots s_r$, the state is $\tau\circ t_{s_1}\circ\cdots\circ t_{s_r}=\tau\circ t_{w^R}$, so its output is $f(w^R)$. The reachable states are precisely $\Orb_M(\tau)$. This proves the upper bound.
+
+For equality, suppose all original states are accessible and take distinct maps $h,h'$ in the reachable orbit. There is a state $q$ with $h(q)\ne h'(q)$. Choose a word $u$ such that $t_u(q_0)=q$. Reading $u^R$ from $h$ and $h'$ produces different outputs, namely $h(q)$ and $h'(q)$. Thus all reachable states of the new machine are pairwise distinguishable, proving minimality.
+\end{proof}
+The proposition reduces the problem to bounding an orbit of a two-generated transformation monoid, with no assumption on accessibility needed for the upper bound.
+
+Let $g(k)=\max\{\operatorname{ord}(\pi):\pi\in\Sym(\Delta)\}$, the Landau function. Equivalently it is the maximum least common multiple of the positive parts of a partition of $k$, by disjoint cycle decomposition. For $k\geq3$, the symmetric group is nonabelian (two transpositions sharing one point do not commute), hence is not cyclic. Therefore $g(k)<k!$.
+\section{Two structural lemmas}
+\subsection{The collision graph}
+\begin{lemma}[Collision obstruction]\label{lem:collision}
+Suppose $A$ is a permutation of $Q$ and $B$ is singular. Choose $x\ne y$ such that $B(x)=B(y)$. Form the undirected simple graph $G$ with vertex set $Q$ and edge set
+\[
+E(G)=\big\{\{A^i(x),A^i(y)\}:i\in\mathbb Z\big\}.
+\]
+If a map $h\in\Orb_M(\tau)$ is a proper coloring of $G$ (adjacent vertices have different labels), then $h=\tau\circ A^j$ for some $j\geq0$.
+\end{lemma}
+\begin{proof}
+A word in $A,B$ containing $B$ can be written $u\circ B\circ A^j$ by taking its rightmost occurrence of $B$, with $u\in M$ and $j\geq0$. For $m=u\circ B\circ A^j$,
+\[
+m(A^{-j}x)=u(Bx)=u(By)=m(A^{-j}y).
+\]
+Consequently $\tau\circ m$ identifies the endpoints of the edge $\{A^{-j}x,A^{-j}y\}$. Such a map cannot be proper. Hence any representation of a reachable proper coloring contains no $B$, and it has the stated form (including the empty word).
+\end{proof}
+\begin{lemma}[Colorability]\label{lem:color}
+The graph in Lemma \ref{lem:collision} is three-colorable. If $n\geq k\geq3$, it has a surjective proper coloring with $k$ labels.
+\end{lemma}
+\begin{proof}
+There are no loops, as all powers of $A$ are injective. If $x$ and $y$ are in different cycles of $A$, every edge connects those two cycles; the graph is bipartite, with all other vertices isolated.
+
+If $x,y$ belong to the same cycle of length $\ell$, write $y=A^d x$ for $1\leq d<\ell$. The neighbors of $A^i x$ lie in $\{A^{i+d}x,A^{i-d}x\}$, with indices taken modulo $\ell$. Thus the maximum degree is at most two, and a greedy coloring uses at most three labels. Isolated vertices present no difficulty.
+
+In either case there is a proper coloring using $r\leq3$ nonempty color classes. Whenever $r<k$, the inequality $n\geq k>r$ guarantees a class containing at least two vertices. Split off one vertex into a previously unused class. This does not introduce a monochromatic edge. Repeating until there are $k$ nonempty classes gives the required surjection.
+\end{proof}
+\subsection{Relabeling versus a cyclic orbit}
+The second lemma is independent of automata or graph theory. Its purpose is to count how many permutations of the output labels can appear within a single cyclic orbit of state permutations.
+\begin{lemma}[Cyclic relabeling bound]\label{lem:cyclic}
+Let $A\in\Sym(Q)$, $h:Q\to\Delta$ be surjective, and $\tau:Q\to\Delta$ be arbitrary. At most $g(k)$ elements of
+\[
+L_h=\{\pi\circ h:\pi\in\Sym(\Delta)\}
+\]
+belong to $\Orb_{\langle A\rangle}(\tau)$. In particular $|L_h|=k!$.
+\end{lemma}
+\begin{proof}
+Surjectivity implies that two distinct label permutations give distinct maps, so $|L_h|=k!$. If the intersection is empty there is nothing to prove. Otherwise choose $\pi_0$ with $\pi_0\circ h=\tau\circ A^s$ for some integer $s$. The finite cyclic group $C=\langle A\rangle$ contains the inverse of $A^s$. As a result,
+\[
+\Orb_C(\tau)=\{\pi_0\circ h\circ c:c\in C\}.
+\]
+Let $H$ be the set of $c\in C$ such that $h\circ c=\sigma\circ h$ for some $\sigma\in\Sym(\Delta)$. For each such $c$ the permutation $\sigma$ is unique by surjectivity; denote it by $\varphi(c)$. The identity is in $H$, and if $c,d\in H$ then
+\[
+h\circ c\circ d=\varphi(c)\circ h\circ d
+=\varphi(c)\circ\varphi(d)\circ h.
+\]
+Also $h\circ c^{-1}=\varphi(c)^{-1}\circ h$. Hence $H$ is a subgroup of $C$ and $\varphi:H\to\Sym(\Delta)$ is a homomorphism. Its image is cyclic since every subgroup of a finite cyclic group is cyclic. It therefore has at most $g(k)$ elements.
+
+A map $\pi\circ h$ belongs to $\Orb_C(\tau)$ exactly when $\pi=\pi_0\circ\varphi(c)$ for some $c\in H$. Indeed, this is obtained by composing the defining equality on the left by $\pi_0^{-1}$ and using surjectivity. The intersection has cardinality $|\varphi(H)|$, proving the claim.
+\end{proof}
+\section{Main theorem}
+\begin{theorem}[Uniform deficit]\label{thm:main}
+Let $Q,\Delta$ be finite sets with $|Q|=n\geq k=|\Delta|\geq3$. For any transformations $A,B:Q\to Q$, any output map $\tau:Q\to\Delta$, and $M=\langle A,B\rangle$,
+\[
+\boxed{|\Orb_M(\tau)|\leq k^n-k!+g(k)<k^n.}
+\]
+\end{theorem}
+\begin{proof}
+We partition the possibilities by the number of permutation generators. In each case we identify at least $k!-g(k)$ distinct maps outside the orbit.
+
+\smallskip\noindent\textit{Case 1: both generators are permutations.}
+Every element of $M$ is bijective, so every reachable map has image size $r=|\tau(Q)|$. If $r=k$, choose a map $h$ with exactly $k-1$ nonempty color classes; otherwise choose a surjective $h$. Such maps exist because $n\geq k$. In either situation every relabeling of $h$ has image size different from $r$ and is unreachable. By the orbit--stabilizer theorem, a map with $s$ nonempty color classes has $k!/(k-s)!$ distinct relabelings: the unused labels may be freely permuted without changing it, while used labels must be fixed to preserve the map. For $s=k$ or $s=k-1$, this gives $k!$ unreachable maps.
+
+\smallskip\noindent\textit{Case 2: both generators are singular.}
+Choose collision pairs $x_A\ne y_A$ and $x_B\ne y_B$ for $A$ and $B$ respectively. Every nonempty product of generators identifies at least one of these two pairs, namely the pair associated with its rightmost generator. Let $G_0$ be the simple graph with these two edges on $Q$ (possibly the same edge). Since it has at most two edges it is bipartite. By the splitting procedure in Lemma \ref{lem:color}, there exists a surjective proper coloring $h:Q\to\Delta$. Every map in $L_h$ is also proper and cannot result from a nonempty product. Only the empty product, giving $\tau$, could yield one of these maps. Thus at least $k!-1\geq k!-g(k)$ maps are absent, since $g(k)\geq1$.
+
+\smallskip\noindent\textit{Case 3: exactly one generator is a permutation.}
+Without loss of generality let $A$ be the permutation. Choose a collision pair of $B$ and the graph $G$ in Lemma \ref{lem:collision}. By Lemma \ref{lem:color}, there is a surjective proper coloring $h:Q\to\Delta$. All $k!$ maps in $L_h$ are proper. By Lemma \ref{lem:collision}, any reachable map from $L_h$ belongs to the cyclic orbit of $\tau$ under $A$. By Lemma \ref{lem:cyclic}, this orbit contains at most $g(k)$ elements of $L_h$. Hence at least $k!-g(k)$ maps are absent.
+
+These cases exhaust all pairs of transformations, including coincident generators and the identity. Subtracting the deficit from $|\Delta^Q|=k^n$ yields the asserted bound. Strictness follows from $g(k)<k!$ for $k\geq3$.
+\end{proof}
+\begin{corollary}[Davies' nonattainability conjecture]\label{cor:main}
+For every complete binary-input DFAO computing a function $f$ with $n$ states and $k$ output labels, where $n\geq k\geq3$, one has
+\[
+\scx(f^R)\leq k^n-k!+g(k)<k^n.
+\]
+\end{corollary}
+\begin{proof}
+Apply Proposition \ref{prop:orbit} to the monoid generated by the two letter actions and then Theorem \ref{thm:main}.
+\end{proof}
+\paragraph{Boundary conditions.} If the declared alphabet has $k>n$, the image of $\tau$ has at most $n$ labels, so the reachable orbit has at most $n^n<k^n$ elements. The same image restriction applies if the output map is not surjective. Thus the strict conclusion does not depend on a convention requiring every declared output label to be used. For $k=2$ the strict inequality is not asserted: $g(2)=2!$ and binary witnesses meeting $2^n$ are known \cite{jiraskova}. The assumption $k\geq3$ is essential to the strict cyclic-group obstruction.
+\section{Examples and supplementary bounds}
+\begin{example}[A five-cycle]\label{ex:cycle}
+Take $Q=\{0,1,2,3,4\}$, $A(i)=i+1\pmod5$, and $B(0)=1$, $B(i)=i$ for $i\ne0$. The collision pair $0,1$ generates the cycle graph $C_5$. The output vector $(0,1,0,1,2)$ is a surjective proper three-coloring. Its six relabelings cannot be reached by words using $B$. At most three of the relabelings can be reached by powers of $A$ according to Lemma \ref{lem:cyclic}. In fact at most one is reachable in this particular example: the only possible subgroup orders of $\langle A\rangle$ are $1$ and $5$, and no permutation on three labels has order $5$. This illustrates how knowledge of the cycle structure can strengthen the general bound.
+\end{example}
+\begin{example}[Different cycles]
+Let $A=(0\ 1)(2\ 3\ 4)$, and let $B$ identify $0$ and $2$. The graph of the orbit of the pair $\{0,2\}$ is $K_{2,3}$: the orbit has length six and visits each cross-pair. The vectors assigning one label to $0,1$ and distinct labels to subsets of $\{2,3,4\}$ are proper. They are excluded from all products involving $B$. The coloring obstruction therefore applies even when the permutation is not transitive.
+\end{example}
+\begin{proposition}[A graph-dependent refinement]\label{prop:refine}
+In the mixed-generator case, write $P_G(k)$ for the number of proper $k$-colorings of the collision graph, without requiring surjectivity. Then
+\[
+|\Orb_M(\tau)|\leq k^n-P_G(k)+\min\{P_G(k),\operatorname{ord}(A)\}.
+\]
+Moreover, in the main theorem's mixed case $g(k)$ may be replaced by the largest order of a permutation in $\Sym(\Delta)$ whose order divides $\operatorname{ord}(A)$.
+\end{proposition}
+\begin{proof}
+By Lemma \ref{lem:collision}, every reachable proper coloring lies in the single cyclic orbit $\Orb_{\langle A\rangle}(\tau)=\{\tau\circ A^j:j\geq0\}$, whose size is at most $\operatorname{ord}(A)$; there are at most $P_G(k)$ proper colorings in total. All remaining maps number $k^n-P_G(k)$. The second assertion follows because the order of the cyclic image $\varphi(H)$ in Lemma \ref{lem:cyclic} divides $|H|$, which divides $\operatorname{ord}(A)$.
+\end{proof}
+The graph-dependent bound is not uniformly better than Theorem \ref{thm:main}; one may take the smaller applicable upper bound. Table \ref{tab:landau} records the first four instances of the uniform result, computed from partitions of $k$.
+\begin{table}[ht]
+\centering
+\caption{Uniform deficits in the general reversal upper bound.}\label{tab:landau}
+\begin{tabular}{rrrr}
+\toprule
+$k$ & $g(k)$ & $k!-g(k)$ & Upper bound\\
+\midrule
+3&3&3&$3^n-3$\\
+4&4&20&$4^n-20$\\
+5&6&114&$5^n-114$\\
+6&6&714&$6^n-714$\\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Computational cross-check}
+Although no computational assumption is used in Theorem \ref{thm:main}, an exhaustive orbit computation provides a check against mistakes in composition convention or small boundary cases. The accompanying standard-library Python script \texttt{verify\_dfao.py} enumerates all transformations on $n$ states, and computes the precomposition orbit of the initial output map by graph traversal. No transformations are omitted on the basis of rank or cycle structure.
+
+For completeness of this finite experiment, note that permuting the states and simultaneously conjugating both generators preserves the size of the orbit. Relabeling outputs also preserves its size. Every surjective output map is therefore equivalent to one whose color classes are consecutive blocks of nondecreasing positive sizes summing to $n$. Enumerating integer partitions of $n$ into $k$ parts gives representatives of all such maps. The pair of generators may be treated as unordered, since $\langle A,B\rangle=\langle B,A\rangle$. This includes equal generators. For each pair, starting at $\tau$, repeatedly insert $h\circ A$ and $h\circ B$ until no new output map occurs. The procedure terminates because $\Delta^Q$ is finite, and gives exactly $\Orb_M(\tau)$ by closure under precomposition.
+
+The script was executed for the three cases in Table \ref{tab:exp}. The number of unordered generator pairs with repetition is $n^n(n^n+1)/2$; each of the displayed parameter pairs has a single output-class-size representative. The maxima agree with Davies' Table 3 in \cite{davies}. They are maxima of the transformation-monoid output orbit, rather than claims of newly established exact state-complexity values. All enumerated orbits satisfy the new bound. These computations neither establish historical novelty nor substitute for the proof of the unbounded statement.
+\begin{table}[ht]
+\centering
+\caption{Exhaustive small-case orbit computations.}\label{tab:exp}
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & $k$ & Generator pairs & Maximum orbit & Theorem \ref{thm:main} bound\\
+\midrule
+3&3&378&24&24\\
+4&3&32,896&67&78\\
+4&4&32,896&176&236\\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Discussion and conclusion}
+The proof shows that two generators cannot produce every output configuration once at least three output labels are available. In the singular cases, equality constraints imposed by early transformations are irreversible for a fixed pair of starting states. When a permutation generator is present, the possible pairs can be organized into a graph whose chromatic number is at most three. Proper colorings then isolate the part of the action controlled by a cyclic permutation group. The mismatch between the cyclic image and the full symmetric group on the outputs supplies a uniform obstruction.
+
+There are limitations. The uniform bound is often not tight, as Table \ref{tab:exp} demonstrates. This work does not settle the optimality of Davies' lower bound for larger $n$, the second open problem in the 2017 preprint. A tighter estimate may require simultaneous analysis of several collision pairs, exact counts of proper colorings, and the way different kernel partitions interact with the transition monoid. Nor is a solution to the maximum two-generated transformation monoid problem claimed.
+
+\paragraph{Priority and verification status.} The 2017 preprint explicitly states the conjecture, and the 2019 dissertation continues to describe it as unresolved. A targeted literature search on 29 November 2026 using the paper title, author name, DFAO reversal terminology, and bibliographic records did not identify a subsequent published solution. The search is not exhaustive, and priority over all earlier work is not asserted. The argument has been re-derived and internally checked, but has not undergone independent expert peer review or formal proof-assistant certification.
+
+\paragraph{AI assistance and authorship.} This manuscript was developed with AI assistance, including literature search, computational checks, exposition
+and so on. The byline and affiliation are supplied for review; they do not imply institutional endorsement or independent human verification. 
+\begin{thebibliography}{9}
+\bibitem{davies} S. Davies. State Complexity of Reversals of Deterministic Finite Automata with Output. In \emph{Implementation and Application of Automata (CIAA 2018)}, Springer, 2018. \href{https://doi.org/10.1007/978-3-319-94812-6_12}{doi:10.1007/978-3-319-94812-6\_12}. Preprint: \href{https://arxiv.org/abs/1705.07150}{arXiv:1705.07150}, 2017 (v2).
+\bibitem{thesis} S. Davies. \emph{Algebraic Approaches to State Complexity of Regular Operations}. PhD thesis, University of Waterloo, 2019, Chapter 6. \url{https://hdl.handle.net/10012/15203}.
+\bibitem{jiraskova} G. Jir\'askov\'a and J. \v{S}ebej. Reversal of binary regular languages. \emph{Theoretical Computer Science}, 449:85--92, 2012.
+\bibitem{allouche} J.-P. Allouche and J. Shallit. \emph{Automatic Sequences: Theory, Applications, Generalizations}. Cambridge University Press, 2003.
+\end{thebibliography}
+\end{document}

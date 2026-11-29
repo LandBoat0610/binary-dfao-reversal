@@ -1,0 +1,3 @@
+n=3, k=3, cases=378, maximum=24,bound=24
+n=4, k=3, cases=32896, maximum=67,bound=78
+n=4, k=4, cases=32896, maximum=176,bound=236
