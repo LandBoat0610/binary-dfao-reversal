@@ -40,3 +40,9 @@ pdflatex dfao_reversal.tex
 ## Research status
 
 This is a research manuscript for independent mathematical review, not a peer-reviewed publication. The computational experiment is a cross-check, not a proof for unbounded parameters. Historical priority has not been conclusively established. This manuscript was developed with AI assistance. Corrections and independent checks are welcome.
+
+## Citation
+
+If you use or reference this work, please cite:
+
+Zhou, Xinyi. (2026). *A Graph-Coloring Proof of Davies' Conjecture on Binary DFAO Reversal* (Version v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24641237
